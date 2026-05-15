@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аргус 360 — Цифровой двойник ТЦ Октябрьский</title>
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --slate-950: #020617;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --white: #ffffff;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --amber: #f59e0b;
+      --floor-clip-4: polygon(0% 65%, 0% 43%, 10% 8%, 98% 8%, 100% 15%, 100% 92%, 0% 92%);
+      --floor-clip-default: polygon(0% 28%, 12% 12%, 28% 12%, 28% 18%, 48% 18%, 48% 10%, 78% 10%, 78% 22%, 96% 22%, 96% 64%, 80% 64%, 80% 78%, 58% 78%, 58% 66%, 34% 66%, 34% 62%, 0% 62%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--slate-900);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #dbeafe, transparent 38%), linear-gradient(135deg, #f8fafc, #eef2ff);
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; border: 0; }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(255,255,255,.75);
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(18px);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 18px;
+      display: grid; place-items: center;
+      color: white; background: var(--blue);
+      box-shadow: 0 12px 24px rgba(37,99,235,.25);
+      font-size: 22px;
+    }
+    .brand-title { font-weight: 950; font-size: 18px; line-height: 1.05; }
+    .brand-subtitle { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--slate-500); }
+    .role-tabs { display: flex; gap: 4px; border-radius: 18px; padding: 4px; background: var(--slate-100); }
+    .role-tab {
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: var(--slate-600);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 850;
+      transition: .2s ease;
+    }
+    .role-tab.active { color: white; background: var(--blue); box-shadow: 0 8px 18px rgba(37,99,235,.18); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-button { width: 44px; height: 44px; border-radius: 16px; background: var(--slate-100); color: var(--slate-600); }
+    .login-button { border-radius: 16px; padding: 13px 17px; color: white; background: var(--slate-900); font-weight: 850; }
+
+    .main { max-width: 1280px; margin: 0 auto; padding: 32px 20px; }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: end; margin-bottom: 28px; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 10px 16px; background: rgba(255,255,255,.75); border: 1px solid #dbeafe; color: #1d4ed8; font-size: 14px; font-weight: 850; box-shadow: 0 4px 12px rgba(15,23,42,.05); }
+    h1 { margin: 16px 0 0; max-width: 850px; font-size: clamp(36px, 5vw, 64px); line-height: .96; letter-spacing: -.055em; color: var(--slate-950); }
+    .hero-text { margin: 20px 0 0; max-width: 690px; color: var(--slate-600); font-size: 18px; line-height: 1.55; }
+    .state-card { border-radius: 32px; padding: 20px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 18px 40px rgba(15,23,42,.08); backdrop-filter: blur(14px); }
+    .state-label { font-size: 13px; color: var(--slate-500); text-transform: uppercase; letter-spacing: .08em; font-weight: 950; }
+    .state-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 16px; text-align: center; }
+    .state-item { border-radius: 18px; padding: 16px; background: #eff6ff; }
+    .state-item:nth-child(1) { background: #ecfdf5; color: #047857; }
+    .state-item:nth-child(3) { background: #fffbeb; color: #b45309; }
+    .state-value { font-size: 28px; font-weight: 950; }
+    .state-caption { color: var(--slate-500); font-size: 12px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, .85fr); gap: 24px; }
+    .map-section { display: flex; flex-direction: column; gap: 16px; }
+    .map-toolbar, .glass-card {
+      border-radius: 28px;
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(255,255,255,.75);
+      box-shadow: 0 14px 35px rgba(15,23,42,.07);
+      backdrop-filter: blur(14px);
+    }
+    .map-toolbar { padding: 16px; display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+    .map-toolbar h2 { margin: 0; font-size: 21px; }
+    .map-toolbar p { margin: 4px 0 0; color: var(--slate-500); font-size: 14px; line-height: 1.45; }
+    .floor-tabs { display: flex; gap: 4px; padding: 4px; background: var(--slate-100); border-radius: 18px; flex-shrink: 0; }
+    .floor-tab { border-radius: 14px; padding: 10px 14px; background: transparent; color: var(--slate-600); font-weight: 950; font-size: 14px; }
+    .floor-tab.active { background: var(--blue); color: white; box-shadow: 0 8px 18px rgba(37,99,235,.18); }
+
+    .twin-shell {
+      position: relative;
+      height: 620px;
+      overflow: hidden;
+      border-radius: 32px;
+      border: 1px solid rgba(255,255,255,.75);
+      background: linear-gradient(135deg, #f1f5f9, #fff, #dbeafe);
+      box-shadow: 0 24px 60px rgba(15,23,42,.12);
+    }
+    .scene-label, .scene-help, .scene-legend, .reset-button {
+      position: absolute;
+      z-index: 20;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.82);
+      box-shadow: 0 14px 30px rgba(15,23,42,.12);
+      backdrop-filter: blur(12px);
+    }
+    .scene-label { left: 20px; top: 20px; border-radius: 20px; padding: 13px 16px; }
+    .scene-label small { display: flex; align-items: center; gap: 7px; color: var(--slate-500); font-weight: 800; }
+    .scene-label strong { display: block; margin-top: 4px; font-size: 19px; }
+    .scene-label span { display: block; max-width: 270px; margin-top: 2px; color: var(--slate-500); font-size: 12px; }
+    .reset-button { right: 20px; top: 20px; border-radius: 18px; padding: 12px 16px; color: var(--slate-700); font-weight: 950; }
+    .reset-button:hover { color: var(--blue-dark); background: #eff6ff; }
+    .scene-help { left: 20px; bottom: 20px; max-width: 575px; display: flex; flex-wrap: wrap; gap: 8px; border-radius: 20px; padding: 8px; pointer-events: none; }
+    .scene-chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 14px; padding: 9px 12px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 850; }
+    .scene-chip:nth-child(2) { color: #047857; background: #ecfdf5; }
+    .scene-chip:nth-child(3) { color: #b45309; background: #fffbeb; }
+    .scene-chip:nth-child(4) { color: var(--slate-700); background: #f8fafc; }
+    .scene-legend { right: 20px; bottom: 20px; border-radius: 20px; padding: 12px; font-size: 12px; color: var(--slate-600); font-weight: 800; pointer-events: none; }
+    .legend-title { margin-bottom: 8px; color: var(--slate-500); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 950; }
+    .legend-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .legend-pass { width: 34px; height: 12px; border-radius: 999px; background: white; border: 1px solid #fff; }
+    .legend-wall { width: 34px; height: 8px; border-radius: 4px; background: rgba(203,213,225,.95); }
+
+    .scene-viewport { position: absolute; inset: 0; cursor: grab; perspective: 1400px; }
+    .scene-viewport:active { cursor: grabbing; }
+    .floor-model {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 760px; height: 430px;
+      transform-style: preserve-3d;
+      transform-origin: center;
+      will-change: transform;
+    }
+    .floor-outline-base, .floor-outline-slice, .floor-slab, .floor-top-border, .corridor, .inner-block, .wall, .column, .shop, .amenity, .sensor { position: absolute; }
+    .floor-outline-base { inset: 0; background: var(--blue-dark); clip-path: var(--floor-clip-4); transform: translateZ(-2px) scale(1.012); opacity: .96; box-shadow: 0 48px 90px rgba(30,64,175,.28); }
+    .floor-outline-slice { inset: 0; background: var(--blue-dark); clip-path: var(--floor-clip-4); opacity: .98; }
+    .floor-slab { inset: 0; background: rgba(226,232,240,.95); clip-path: var(--floor-clip-4); transform: translateZ(36px); box-shadow: 0 16px 40px rgba(15,23,42,.12), inset 0 0 0 1px rgba(255,255,255,.35); }
+    .floor-top-border { inset: 0; border: 8px solid var(--blue-dark); clip-path: var(--floor-clip-4); transform: translateZ(40px); }
+    .corridor { border-radius: 18px; border: 1px solid rgba(255,255,255,.8); background: rgba(255,255,255,.95); transform: translateZ(46px); box-shadow: inset 0 2px 8px rgba(15,23,42,.09); }
+    .corridor.main { left: 8%; top: 49.2%; width: 76%; height: 8.5%; }
+    .corridor.cross { left: 48.5%; top: 36.5%; width: 2.2%; height: 28%; }
+    .inner-block { border-radius: 12px; border: 1px solid rgba(148,163,184,.65); box-shadow: 0 10px 22px rgba(15,23,42,.09); transform: translateZ(58px); }
+    .wall { border-radius: 2px; background: rgba(203,213,225,.97); transform: translateZ(74px); box-shadow: 0 0 0 1px rgba(148,163,184,.16); }
+    .column { width: 16px; height: 16px; border-radius: 5px; transform: translate(-50%, -50%) translateZ(76px); background: white; border: 1px solid #94a3b8; box-shadow: 0 8px 16px rgba(15,23,42,.18); }
+    .amenity { transform: translate(-50%, -50%) translateZ(126px); }
+    .amenity-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 999px; background: rgba(255,255,255,.96); border: 1px solid var(--slate-200); box-shadow: 0 14px 28px rgba(15,23,42,.16); }
+    .shop {
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,.8);
+      text-align: left;
+      box-shadow: 0 18px 32px rgba(15,23,42,.18);
+      transition: .18s ease;
+      transform: translateZ(86px);
+      overflow: hidden;
+    }
+    .shop:hover { filter: brightness(1.03); }
+    .shop.active { border-color: var(--slate-950); box-shadow: 0 0 0 4px rgba(37,99,235,.32), 0 20px 35px rgba(15,23,42,.2); transform: translateZ(112px); }
+    .shop-icon-only { position: absolute; inset: 0; display: grid; place-items: center; }
+    .shop-icon-box { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 10px; background: rgba(255,255,255,.92); box-shadow: 0 4px 10px rgba(15,23,42,.12); font-size: 15px; }
+    .shop-label-box { position: absolute; left: 6px; top: 6px; max-width: calc(100% - 12px); display: flex; align-items: flex-start; gap: 4px; border-radius: 9px; background: rgba(255,255,255,.92); padding: 4px 6px; box-shadow: 0 4px 10px rgba(15,23,42,.12); }
+    .shop-label-box .shop-icon { flex: 0 0 auto; font-size: 13px; line-height: 1; }
+    .shop-label {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-word;
+      color: var(--slate-900);
+      font-size: 6px;
+      line-height: 0.72rem;
+      font-weight: 950;
+      -webkit-line-clamp: 3;
+    }
+    .shop.compact .shop-label { font-size: 5px; line-height: .55rem; -webkit-line-clamp: 2; }
+    .traffic-badge { position: absolute; left: 6px; bottom: 6px; border-radius: 999px; padding: 3px 6px; background: rgba(15,23,42,.88); color: white; font-size: 6px; font-weight: 900; }
+    .sensor { transform: translate(-50%, -50%) translateZ(135px); display: flex; align-items: center; gap: 2px; border-radius: 999px; border: 1px solid #bfdbfe; background: rgba(255,255,255,.96); padding: 3px 6px; font-size: 6px; font-weight: 800; color: var(--slate-700); box-shadow: 0 8px 16px rgba(15,23,42,.12); }
+
+    .modules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .module-card { border-radius: 24px; padding: 20px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 12px 26px rgba(15,23,42,.07); transition: .25s ease; }
+    .module-card:hover { transform: translateY(-4px); box-shadow: 0 18px 32px rgba(15,23,42,.1); }
+    .module-icon { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 16px; background: #eff6ff; color: var(--blue-dark); font-size: 20px; margin-bottom: 12px; }
+    .module-title { font-weight: 950; }
+    .module-text { margin-top: 5px; color: var(--slate-500); font-size: 14px; line-height: 1.4; }
+
+    aside { display: flex; flex-direction: column; gap: 16px; }
+    .glass-card { padding: 20px; }
+    .card-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+    .card-title { margin: 0; font-size: 18px; font-weight: 950; }
+    .card-text { margin: 4px 0 0; color: var(--slate-500); font-size: 14px; line-height: 1.45; }
+    .search-box { margin-top: 16px; display: flex; align-items: center; gap: 8px; border-radius: 18px; background: var(--slate-100); padding: 10px 12px; }
+    .search-box input { width: 100%; border: 0; outline: 0; background: transparent; font-size: 14px; }
+    .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .primary-btn, .ghost-btn { border-radius: 18px; padding: 13px 14px; font-size: 14px; font-weight: 900; }
+    .primary-btn { background: var(--blue); color: white; box-shadow: 0 12px 24px rgba(37,99,235,.18); }
+    .ghost-btn { background: white; color: var(--slate-700); border: 1px solid var(--slate-200); }
+    .catalog-title { margin: 0 0 12px; color: var(--slate-500); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 950; }
+    .catalog-list { display: flex; flex-direction: column; gap: 8px; }
+    .catalog-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 16px; padding: 12px; background: #f8fafc; color: var(--slate-700); text-align: left; }
+    .catalog-item.active { background: var(--blue); color: white; }
+    .catalog-item strong { display: block; font-size: 14px; }
+    .catalog-item small { color: var(--slate-500); }
+    .catalog-item.active small { color: #dbeafe; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-card { border-radius: 24px; padding: 16px; background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 10px 22px rgba(15,23,42,.07); }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 14px; background: #eff6ff; color: var(--blue-dark); font-size: 18px; }
+    .live { color: var(--emerald); font-size: 12px; font-weight: 850; }
+    .stat-value { margin-top: 14px; font-size: 25px; font-weight: 950; }
+    .stat-title { font-weight: 800; font-size: 14px; }
+    .stat-note { margin-top: 3px; color: #94a3b8; font-size: 12px; }
+    .chart-card { border-radius: 20px; margin-top: 16px; padding: 16px; color: white; background: var(--slate-900); }
+    .chart-mock { height: 120px; display: flex; align-items: end; gap: 8px; margin-top: 12px; }
+    .chart-bar { flex: 1; border-radius: 10px 10px 0 0; background: linear-gradient(#60a5fa, #2563eb); opacity: .9; }
+    .object-card { border-radius: 20px; background: #f8fafc; padding: 16px; }
+    .object-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .object-name { font-size: 18px; font-weight: 950; }
+    .object-meta { color: var(--slate-500); font-size: 14px; }
+    .object-percent { border-radius: 999px; padding: 5px 10px; background: white; color: var(--blue-dark); font-size: 12px; font-weight: 950; box-shadow: 0 4px 8px rgba(15,23,42,.07); }
+    .progress { margin-top: 14px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--slate-200); }
+    .progress span { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+    .api-input { width: 100%; margin-top: 8px; border-radius: 18px; border: 1px solid var(--slate-200); background: white; padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; outline: 0; }
+    .api-input:focus { border-color: #60a5fa; box-shadow: 0 0 0 4px #dbeafe; }
+    .api-format { margin-top: 12px; border-radius: 18px; padding: 12px; background: #f8fafc; font-size: 12px; color: var(--slate-600); }
+    .api-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 8px; }
+    .api-row:first-child { margin-top: 0; }
+    code { border-radius: 8px; background: white; padding: 4px 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--blue-dark); }
+    .api-status { margin-top: 12px; border-radius: 16px; padding: 10px 12px; font-size: 12px; font-weight: 900; background: var(--slate-100); color: var(--slate-500); }
+    .api-status.ok { background: #ecfdf5; color: #047857; }
+    .api-status.bad { background: #fff1f2; color: #be123c; }
+
+    @media (max-width: 1100px) {
+      .hero, .layout { grid-template-columns: 1fr; }
+      .modules { grid-template-columns: repeat(2, 1fr); }
+      .role-tabs { display: none; }
+      .floor-model { width: 720px; height: 405px; }
+    }
+    @media (max-width: 720px) {
+      .main { padding: 24px 14px; }
+      .header-inner { padding-inline: 14px; }
+      .header-actions .icon-button { display: none; }
+      .state-grid, .stat-grid, .modules { grid-template-columns: 1fr; }
+      .map-toolbar { align-items: flex-start; flex-direction: column; }
+      .twin-shell { height: 560px; }
+      .floor-model { width: 610px; height: 345px; }
+      .scene-help, .scene-legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">▧</div>
+        <div><div class="brand-title">Аргус 360</div><div class="brand-subtitle">Цифровой двойник ТЦ Октябрьский</div></div>
+      </div>
+      <nav class="role-tabs" id="roleTabs"></nav>
+      <div class="header-actions"><button class="icon-button">⌕</button><button class="icon-button">🔔</button><button class="login-button">Войти</button></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <div>
+        <div class="badge">📍 Центральный интерфейс: <span id="roleTitle">Посетитель</span></div>
+        <h1> Управление торговым комплексом в одном портале.</h1>
+        <p class="hero-text"> Прототип цифрового двойника ТЦ "Октябрьский".</p>
+      </div>
+      <div class="state-card">
+        <div class="state-label">Состояние комплекса</div>
+        <div class="state-grid"><div class="state-item"><div class="state-value">98%</div><div class="state-caption">доступность</div></div><div class="state-item"><div class="state-value">4</div><div class="state-caption">этажа</div></div><div class="state-item"><div class="state-value">12</div><div class="state-caption">событий</div></div></div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="map-section">
+        <div class="map-toolbar">
+          <div><h2>Интерактивная 3D-карта ТЦ</h2><p>ЛКМ — вращение, колесо — zoom, Shift + перетаскивание или ПКМ — перемещение камеры. Белые зоны — проходы, серые линии — стены, круглые иконки — лестница, туалет и лифт.</p></div>
+          <div class="floor-tabs" id="floorTabs"></div>
+        </div>
+        <div class="twin-shell">
+          <div class="scene-label"><small>🧊 CSS 3D-модель без внешних 3D-библиотек</small><strong id="floorLabel">4 этаж</strong><span id="shopLabel">Выберите магазин</span></div>
+          <button class="reset-button" id="resetView">Сбросить вид</button>
+          <div class="scene-help"><span class="scene-chip">🖱 клик по магазину</span><span class="scene-chip">🔄 ЛКМ вращение</span><span class="scene-chip">🔍 колесо zoom</span><span class="scene-chip">✋ Shift + drag / ПКМ pan</span></div>
+          <div class="scene-legend"><div class="legend-title">Легенда</div><div class="legend-row"><div class="legend-pass"></div><span>Проход</span></div><div class="legend-row"><div class="legend-wall"></div><span>Стены</span></div></div>
+          <div class="scene-viewport" id="viewport"><div class="floor-model" id="floorModel"></div></div>
+        </div>
+        <div class="modules" id="modules"></div>
+      </div>
+      <aside id="sidePanel"></aside>
+    </section>
+  </main>
+
+  <script>
+    const roles = [
+      { id: 'visitor', label: 'Посетитель', icon: '👤' },
+      { id: 'tenant', label: 'Арендатор', icon: '🏬' },
+      { id: 'management', label: 'УК', icon: '🛡️' }
+    ];
+    const floors = [1,2,3,4];
+    const baseShops = [
+      { id:'s1', name:'Магнит Косметик', category:'Красота', floor:1, x:20, y:58, w:14, h:22, color:'#fda4af', traffic:72, status:'open', shortLabel:'Косметик', iconKey:'star' },
+      { id:'s2', name:'Аптека 24', category:'Здоровье', floor:1, x:38, y:56, w:14, h:23, color:'#86efac', traffic:48, status:'open', shortLabel:'Аптека', iconKey:'plus' },
+      { id:'s3', name:'Coffee Point', category:'Кафе', floor:1, x:56, y:56, w:16, h:24, color:'#fdba74', traffic:88, status:'open', shortLabel:'Coffee', iconKey:'coffee' },
+      { id:'s4', name:'Детский мир', category:'Товары', floor:2, x:40, y:16, w:18, h:24, color:'#93c5fd', traffic:63, status:'open', shortLabel:'Детский', iconKey:'bag' },
+      { id:'s5', name:'ТехноМаркет', category:'Электроника', floor:2, x:62, y:15, w:17, h:24, color:'#c4b5fd', traffic:55, status:'maintenance', shortLabel:'Техно', iconKey:'building' },
+      { id:'s6', name:'Фудкорт', category:'Еда', floor:3, x:18, y:18, w:22, h:22, color:'#fde68a', traffic:91, status:'open', shortLabel:'Фудкорт', iconKey:'coffee' },
+      { id:'s7', name:'Кино Октябрь', category:'Развлечения', floor:3, x:44, y:17, w:25, h:23, color:'#a5b4fc', traffic:66, status:'open', shortLabel:'Кино', iconKey:'star' }
+    ];
+    const floor4Shops = [
+      { id:'f4-nash-dom', name:'Наш дом', shortLabel:'Наш дом', iconKey:'home', category:'Магазин', floor:4, x:29, y:14, w:11, h:16, color:'#cfe2ff', traffic:31, status:'open' },
+      { id:'f4-novobilino', name:'Новобилино', shortLabel:'Новобилино', iconKey:'store', category:'Магазин', floor:4, x:38, y:6, w:16, h:19, color:'#d8e7ff', traffic:27, status:'open' },
+      { id:'f4-trivia', name:'Тривиа', shortLabel:'Тривиа', iconKey:'file', category:'Магазин', floor:4, x:57, y:8, w:8, h:17, color:'#d8e7ff', traffic:19, status:'open' },
+      { id:'f4-monolit', name:'Монолит', shortLabel:'Монолит', iconKey:'building', category:'Магазин', floor:4, x:66, y:17, w:11, h:16, color:'#d8e7ff', traffic:23, status:'open' },
+      { id:'f4-laura', name:'Лаура', shortLabel:'Лаура', iconKey:'star', category:'Магазин', floor:4, x:83, y:6, w:15, h:17, color:'#c6ddff', traffic:42, status:'open' },
+      { id:'f4-jasmin', name:'Жасмин-тур', shortLabel:'Жасмин', iconKey:'route', category:'Туризм', floor:4, x:43, y:27, w:13, h:18, color:'#b8d8ff', traffic:24, status:'open' },
+      { id:'f4-boutique-01', name:'Бутик 4-01', shortLabel:'4-01', iconKey:'bag', category:'Магазин', floor:4, x:16, y:57, w:4, h:19, color:'#d8e7ff', traffic:10, status:'available' },
+      { id:'f4-boutique-02', name:'Бутик 4-02', shortLabel:'4-02', iconKey:'bag', category:'Магазин', floor:4, x:21, y:57, w:4, h:19, color:'#d8e7ff', traffic:14, status:'open' },
+      { id:'f4-boutique-03', name:'Бутик 4-03', shortLabel:'4-03', iconKey:'bag', category:'Магазин', floor:4, x:26, y:57, w:4, h:19, color:'#d8e7ff', traffic:9, status:'open' },
+      { id:'f4-boutique-04', name:'Бутик 4-04', shortLabel:'4-04', iconKey:'bag', category:'Магазин', floor:4, x:31, y:57, w:4, h:19, color:'#d8e7ff', traffic:12, status:'open' },
+      { id:'f4-boutique-05', name:'Бутик 4-05', shortLabel:'4-05', iconKey:'bag', category:'Магазин', floor:4, x:36, y:57, w:4, h:19, color:'#d8e7ff', traffic:16, status:'open' },
+      { id:'f4-boutique-06', name:'Бутик 4-06', shortLabel:'4-06', iconKey:'bag', category:'Магазин', floor:4, x:41, y:57, w:4, h:19, color:'#d8e7ff', traffic:11, status:'open' },
+      { id:'f4-sk4', name:'Строительная компания 4', shortLabel:'СК-4', iconKey:'wrench', category:'Офис', floor:4, x:23, y:76, w:18, h:13, color:'#d8e7ff', traffic:18, status:'open' },
+      { id:'f4-lina-lash', name:'Lina.lash', shortLabel:'Lina', iconKey:'star', category:'Услуги', floor:4, x:71, y:74, w:9, h:13, color:'#d8e7ff', traffic:22, status:'open' },
+      { id:'f4-rk-shop', name:'Rk Shop', shortLabel:'RK', iconKey:'bag', category:'Магазин', floor:4, x:80, y:74, w:8, h:13, color:'#d8e7ff', traffic:17, status:'open' },
+      { id:'f4-right-mini', name:'Бутик 4-07', shortLabel:'4-07', iconKey:'bag', category:'Магазин', floor:4, x:89, y:60, w:6, h:16, color:'#d8e7ff', traffic:8, status:'available' },
+      { id:'f4-right-mid', name:'Бутик 4-08', shortLabel:'4-08', iconKey:'bag', category:'Магазин', floor:4, x:89, y:27, w:6, h:18, color:'#d8e7ff', traffic:13, status:'open' }
+    ];
+    const shops = [...baseShops, ...floor4Shops];
+    const sensors = [{id:'energy-07', label:'Энергия', type:'energy', x:70, y:51, floor:4}];
+    const floor4InnerBlocks = [
+      { id:'f4-gray-1', label:'', x:13, y:6, w:14, h:28, color:'#d6d6d8' }, { id:'f4-gray-2', label:'', x:41, y:7, w:15, h:22, color:'#d6d6d8' },
+      { id:'f4-gray-3', label:'', x:67, y:6, w:10, h:23, color:'#d6d6d8' }, { id:'f4-center-core', label:'', x:55.5, y:28, w:5, h:4, color:'#c5ddff' },
+      { id:'center-stairs', label:'', x:58, y:49, w:5, h:8, color:'#cbd5e1' }, { id:'f4-wc', label:'', x:84, y:72, w:3.2, h:6.5, color:'#e2e8f0' },
+      { id:'right-stairs', label:'', x:94, y:47, w:4.5, h:22, color:'#cbd5e1' }
+    ];
+    const genericInnerBlocks = [{ id:'generic-a', label:'Помещение', x:24, y:13, w:18, h:16, color:'#f8fafc' }, { id:'generic-b', label:'Помещение', x:54, y:13, w:18, h:16, color:'#f8fafc' }, { id:'generic-c', label:'Лестница', x:50, y:68, w:10, h:14, color:'#cbd5e1' }];
+    const floor4Walls = [
+      [12.8,6,.9,28],[27,6,.9,28],[28.7,13.5,11.5,.9],[39.8,6,.9,20],[54,6,.9,22],[56.6,8,.9,18],[64.8,8,.9,18],[65.8,16.5,11.5,.9],[76.8,6,.9,24],[82.5,6,.9,18],[97.2,6,.9,18],
+      [42.8,26.7,13.5,.9],[42.8,44.4,13.5,.9],[42.8,26.7,.9,18.5],[55.3,26.7,.9,18.5],
+      [15.8,56.7,.9,19.5],[20.8,56.7,.9,19.5],[25.8,56.7,.9,19.5],[30.8,56.7,.9,19.5],[35.8,56.7,.9,19.5],[40.8,56.7,.9,19.5],[15.8,56.7,26,.9],[15.8,75.3,26,.9],
+      [22.7,75.8,18.8,.9],[22.7,88.2,18.8,.9],[22.7,75.8,.9,13.2],[40.6,75.8,.9,13.2],
+      [70.8,73.8,9.5,.9],[70.8,86.4,9.5,.9],[70.8,73.8,.9,13.4],[79.4,73.8,.9,13.4],[79.9,73.8,8.4,.9],[79.9,86.4,8.4,.9],[79.9,73.8,.9,13.4],[87.4,73.8,.9,13.4],
+      [88.8,26.8,6.8,.9],[88.8,44.3,6.8,.9],[88.8,26.8,.9,18.4],[94.7,26.8,.9,18.4],[88.8,59.7,6.8,.9],[88.8,75.3,6.8,.9],[88.8,59.7,.9,16.5],[94.7,59.7,.9,16.5],[12.5,44.7,77,.45],[12.5,58.7,77,.45],[49.7,37.5,.45,25.5]
+    ].map((v,i)=>({id:'fw-'+i,x:v[0],y:v[1],w:v[2],h:v[3]}));
+    const columns4 = [[18,47],[24,47],[30,47],[36,47],[42,47],[58,47],[67,47],[75,47],[83,47],[18,57],[24,57],[30,57],[36,57],[42,57]];
+    const floor4Amenities = [{ id:'stairs', kind:'stairs', x:53.6, y:52.6, title:'Лестница' }, { id:'wc', kind:'wc', x:83.4, y:76.8, title:'Туалет' }, { id:'elevator', kind:'elevator', x:90.3, y:76.3, title:'Лифт' }];
+    const trafficData = [{time:'10:00',people:210},{time:'12:00',people:480},{time:'14:00',people:760},{time:'16:00',people:690},{time:'18:00',people:980},{time:'20:00',people:620}];
+    const modulesByRole = {
+      visitor: [['🧭','Маршрутизация','До магазина с учетом лифтов'],['⭐','Избранное','Любимые магазины и акции'],['📣','Афиша','События и мероприятия'],['🅿️','Парковка','Свободные места и въезд']],
+      tenant: [['🏬','Витрина','Фото, описание, контакты'],['📣','Акции','Запуск по расписанию'],['📊','Аналитика','Трафик и тепловые карты'],['💬','Заявки','Связь с УК']],
+      management: [['🏢','BMS','Свет, климат, лифты'],['🛡️','Безопасность','Камеры, доступ, эвакуация'],['📄','Договоры','Арендаторы и счета'],['⚙️','Админка','Роли, новости, 3D-сцена']]
+    };
+    const iconMap = { home:'⌂', store:'🏬', file:'□', building:'▦', star:'★', route:'↗', wrench:'⚒', bag:'◼', coffee:'☕', plus:'✚' };
+    const apiKeyPattern = /^sk-(proj-|admin-)?[A-Za-z0-9_-]{20,}$/;
+    const apiPlaceholder = 'sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
+    const app = { role:'visitor', floor:4, selectedShop: floor4Shops[0], view:{ rotateX:58, rotateZ:-8, zoom:1, panX:0, panY:0 }, drag:null };
+
+    function smokeTests() {
+      const errors = [];
+      if (floors.length !== 4) errors.push('Должно быть 4 этажа');
+      if (floor4Walls.length < 20) errors.push('Недостаточно стен');
+      ['Наш дом','Новобилино','Тривиа','Монолит','Лаура','Жасмин-тур','Строительная компания 4','Lina.lash','Rk Shop'].forEach(n => { if (!shops.some(s=>s.name===n)) errors.push('Нет магазина '+n); });
+      if (!apiKeyPattern.test('sk-proj-abcdefghijklmnopqrstuvwxyz1234567890')) errors.push('Не принимается sk-proj формат');
+      if (apiKeyPattern.test('pk-test-abcdefghijklmnopqrstuvwxyz1234567890')) errors.push('Принимается неверный префикс');
+      if (errors.length) throw new Error('Argus360 HTML smoke tests failed: '+errors.join('; '));
+    }
+
+    function iconFor(kind) { return kind === 'stairs' ? '↗' : kind === 'wc' ? 'WC' : kind === 'elevator' ? '⇅' : '•'; }
+    function shopMode(shop) { return (shop.w <= 6 || shop.h <= 16) ? 'icon' : (shop.w <= 10 || shop.h <= 18) ? 'compact' : 'full'; }
+    function maskKey(value) { const k = String(value || '').trim(); return k.length <= 12 ? k : k.slice(0,7)+'••••••••••'+k.slice(-4); }
+    function statusLabel(status) { return status === 'open' ? 'открыто' : status === 'maintenance' ? 'техобслуживание' : 'свободная площадь'; }
+
+    function renderRoleTabs() {
+      const root = document.getElementById('roleTabs'); root.innerHTML = '';
+      roles.forEach(r => { const b = document.createElement('button'); b.className = 'role-tab'+(app.role===r.id?' active':''); b.textContent = `${r.icon} ${r.label}`; b.onclick=()=>{app.role=r.id; render();}; root.appendChild(b); });
+      document.getElementById('roleTitle').textContent = roles.find(r=>r.id===app.role).label;
+    }
+    function renderFloorTabs() {
+      const root = document.getElementById('floorTabs'); root.innerHTML = '';
+      floors.forEach(f => { const b = document.createElement('button'); b.className = 'floor-tab'+(app.floor===f?' active':''); b.textContent = f+' эт.'; b.onclick=()=>{ app.floor=f; app.selectedShop = shops.find(s=>s.floor===f) || null; render(); }; root.appendChild(b); });
+    }
+    function applyTransform() {
+      const v = app.view;
+      document.getElementById('floorModel').style.transform = `translate(-50%, -50%) translate(${v.panX}px, ${v.panY}px) scale(${v.zoom}) rotateX(${v.rotateX}deg) rotateZ(${v.rotateZ}deg)`;
+    }
+    function createDiv(cls, styles, parent) { const d=document.createElement('div'); d.className=cls; if(styles) Object.assign(d.style, styles); parent.appendChild(d); return d; }
+    function percentStyles(o) { return { left:o.x+'%', top:o.y+'%', width:o.w+'%', height:o.h+'%' }; }
+
+    function renderModel() {
+      document.getElementById('floorLabel').textContent = app.floor + ' этаж';
+      document.getElementById('shopLabel').textContent = app.selectedShop ? app.selectedShop.name : 'Выберите магазин';
+      const model = document.getElementById('floorModel'); model.innerHTML = '';
+      const clip = app.floor === 4 ? 'var(--floor-clip-4)' : 'var(--floor-clip-default)';
+      createDiv('floor-outline-base', { clipPath: clip }, model);
+      [4,10,16,22,28,34].forEach((z,i)=>createDiv('floor-outline-slice', { clipPath: clip, transform:`translateZ(${z}px) scale(${1.006+i*.0015})` }, model));
+      createDiv('floor-slab', { clipPath: clip }, model);
+      createDiv('floor-top-border', { clipPath: clip }, model);
+      createDiv('corridor main', null, model); createDiv('corridor cross', null, model);
+      const blocks = app.floor===4 ? floor4InnerBlocks : genericInnerBlocks;
+      blocks.forEach(b => createDiv('inner-block', { ...percentStyles(b), background:b.color }, model));
+      if (app.floor===4) {
+        floor4Walls.forEach(w => createDiv('wall', percentStyles(w), model));
+        columns4.forEach(([x,y]) => createDiv('column', { left:x+'%', top:y+'%' }, model));
+        floor4Amenities.forEach(a => { const el=createDiv('amenity', { left:a.x+'%', top:a.y+'%' }, model); el.title=a.title; el.innerHTML=`<div class="amenity-icon">${iconFor(a.kind)}</div>`; });
+      }
+      shops.filter(s=>s.floor===app.floor).forEach(shop => {
+        const mode = shopMode(shop);
+        const btn = document.createElement('button'); btn.className = `shop ${mode} ${app.selectedShop && app.selectedShop.id===shop.id ? 'active':''}`; btn.title = shop.name;
+        Object.assign(btn.style, percentStyles(shop), { background: shop.color });
+        const icon = iconMap[shop.iconKey] || '🏬'; const label = mode === 'full' ? shop.name : (shop.shortLabel || shop.name);
+        btn.innerHTML = mode === 'icon'
+          ? `<div class="shop-icon-only"><div class="shop-icon-box">${icon}</div></div><span class="traffic-badge">${shop.traffic}%</span>`
+          : `<div class="shop-label-box"><span class="shop-icon">${icon}</span><span class="shop-label">${label}</span></div><span class="traffic-badge">${shop.traffic}%</span>`;
+        btn.onpointerdown = e => e.stopPropagation(); btn.onclick = e => { e.stopPropagation(); app.selectedShop = shop; render(); };
+        model.appendChild(btn);
+      });
+      if (app.role === 'management') sensors.filter(s=>s.floor===app.floor).forEach(s=>{ const el=createDiv('sensor', {left:s.x+'%', top:s.y+'%' }, model); el.textContent = '⚡ '+s.label; });
+      applyTransform();
+    }
+    function renderModules() {
+      const root = document.getElementById('modules'); root.innerHTML = '';
+      modulesByRole[app.role].forEach(m => { const el=document.createElement('div'); el.className='module-card'; el.innerHTML=`<div class="module-icon">${m[0]}</div><div class="module-title">${m[1]}</div><div class="module-text">${m[2]}</div>`; root.appendChild(el); });
+    }
+    function renderSidePanel() {
+      const root = document.getElementById('sidePanel'); const s=app.selectedShop; root.innerHTML='';
+      if (app.role === 'visitor') root.innerHTML += `<div class="glass-card"><div class="card-head"><div><h3 class="card-title">Для посетителей</h3><p class="card-text">Поиск магазина, маршрут, акции и доступная навигация.</p></div><div>♿</div></div><div class="search-box">⌕<input placeholder="Найти: аптека, банкомат, кофе..."></div><div class="button-grid"><button class="primary-btn">Построить маршрут</button><button class="ghost-btn">Карта парковки</button></div></div>`;
+      if (app.role === 'tenant') root.innerHTML += `<div class="glass-card"><div class="card-head"><div><h3 class="card-title">Кабинет арендатора</h3><p class="card-text">Витрина, акции, заявки и аналитика.</p></div><div>🏬</div></div><div class="chart-card"><small>Выбранная точка</small><div style="font-size:22px;font-weight:950;margin-top:6px">${s ? s.name : 'Coffee Point'}</div><div class="button-grid"><div>+18%<br><small>трафик</small></div><div>2<br><small>акции</small></div></div></div><div class="button-grid"><button class="primary-btn">Редактировать</button><button class="ghost-btn">Создать акцию</button></div></div>`;
+      if (app.role === 'management') root.innerHTML += `<div class="stat-grid"><div class="stat-card"><div class="stat-top"><span class="stat-icon">👥</span><span class="live">live</span></div><div class="stat-value">3 842</div><div class="stat-title">Посетителей сейчас</div><div class="stat-note">по всем этажам</div></div><div class="stat-card"><div class="stat-top"><span class="stat-icon">🅿️</span><span class="live">live</span></div><div class="stat-value">126</div><div class="stat-title">Свободно парковок</div><div class="stat-note">из 420 мест</div></div></div><div class="glass-card"><div class="card-head"><div><h3 class="card-title">Формат OpenAI API Key</h3><p class="card-text">Проверка формата ключа без сохранения в браузере.</p></div><div>🔑</div></div><label class="state-label" style="display:block;margin-top:16px">API key</label><input id="apiKeyInput" class="api-input" placeholder="${apiPlaceholder}" autocomplete="off" spellcheck="false"><div class="api-format"><div class="api-row"><b>Ожидаемый формат:</b><code>sk-... / sk-proj-...</code></div><div class="api-row"><b>Предпросмотр:</b><code id="apiPreview">ключ не введён</code></div></div><div id="apiStatus" class="api-status">Введите ключ, чтобы проверить формат.</div><p class="card-text" style="margin-top:12px">Для production не храните настоящий API key во фронтенде. Используйте серверную переменную окружения <code>OPENAI_API_KEY</code>.</p></div><div class="glass-card"><h3 class="card-title">Оперативный мониторинг</h3><p class="card-text">Трафик, тревоги, инженерные системы и BMS.</p><div class="chart-mock">${trafficData.map(d=>`<div class="chart-bar" style="height:${Math.max(20,d.people/10)}px"></div>`).join('')}</div></div>`;
+      if (app.role === 'visitor') { const catalog = shops.filter(x=>x.floor===(s?s.floor:4)).slice(0,6).map(shop=>`<button class="catalog-item ${s&&s.id===shop.id?'active':''}" data-shop="${shop.id}"><span><strong>${shop.name}</strong><small>${shop.category} · ${shop.floor} этаж</small></span><span>›</span></button>`).join(''); root.innerHTML += `<div class="glass-card"><h3 class="catalog-title">Каталог магазинов</h3><div class="catalog-list">${catalog}</div></div>`; }
+      root.innerHTML += `<div class="glass-card"><h3 class="catalog-title">Карточка объекта</h3><div class="object-card"><div class="object-row"><div><div class="object-name">${s ? s.name : 'Выберите магазин'}</div><div class="object-meta">${s ? s.category : 'Объект 3D-сцены'} · ${s ? s.floor : app.floor} этаж</div></div><div class="object-percent">${s ? s.traffic : 0}%</div></div><div class="progress"><span style="width:${s ? s.traffic : 0}%"></span></div><div class="object-meta" style="margin-top:12px">Статус: ${s ? statusLabel(s.status) : '—'}</div></div></div>`;
+      root.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { app.selectedShop = shops.find(x=>x.id===b.dataset.shop); render(); });
+      const api = document.getElementById('apiKeyInput'); if (api) api.oninput = e => { const v=e.target.value.trim(); const ok=apiKeyPattern.test(v); document.getElementById('apiPreview').textContent = v ? maskKey(v) : 'ключ не введён'; const st=document.getElementById('apiStatus'); st.className = 'api-status ' + (!v ? '' : ok ? 'ok' : 'bad'); st.textContent = !v ? 'Введите ключ, чтобы проверить формат.' : ok ? 'Формат похож на OpenAI API Key.' : 'Неверный формат. Ключ должен начинаться с sk- или sk-proj-.'; };
+    }
+    function render() { renderRoleTabs(); renderFloorTabs(); renderModel(); renderModules(); renderSidePanel(); }
+
+    const viewport = document.getElementById('viewport');
+    viewport.addEventListener('pointerdown', e => { viewport.setPointerCapture?.(e.pointerId); app.drag = { x:e.clientX, y:e.clientY, mode:(e.button===2||e.shiftKey)?'pan':'rotate', start:{...app.view} }; });
+    viewport.addEventListener('pointermove', e => { if(!app.drag) return; const dx=e.clientX-app.drag.x, dy=e.clientY-app.drag.y; if(app.drag.mode==='pan'){ app.view.panX=app.drag.start.panX+dx; app.view.panY=app.drag.start.panY+dy; } else { app.view.rotateZ=app.drag.start.rotateZ+dx*.25; app.view.rotateX=Math.min(78,Math.max(30,app.drag.start.rotateX-dy*.18)); } applyTransform(); });
+    viewport.addEventListener('pointerup', e => { viewport.releasePointerCapture?.(e.pointerId); app.drag=null; });
+    viewport.addEventListener('pointerleave', () => app.drag=null);
+    viewport.addEventListener('contextmenu', e => e.preventDefault());
+    viewport.addEventListener('wheel', e => { e.preventDefault(); app.view.zoom=Math.min(1.85,Math.max(.62,app.view.zoom-e.deltaY*.0012)); applyTransform(); }, { passive:false });
+    document.getElementById('resetView').onclick = () => { app.view = { rotateX:58, rotateZ:-8, zoom:1, panX:0, panY:0 }; applyTransform(); };
+    smokeTests(); render();
+  </script>
+</body>
+</html>
